@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en" data-brand="lumina">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumina Studio Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --radius:18px;--radius-sm:12px;--ease:cubic-bezier(.2,.7,.2,1);
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 8px 30px rgba(20,20,30,.06);
+  --shadow-lg:0 20px 60px rgba(20,20,30,.16);
+}
+html[data-brand="lumina"]{
+  --bg:#F6F2EE;--surface:#FFFFFF;--surface-2:#F3EAE1;--ink:#2E3240;--ink-2:#6E7280;--line:#E8DFD6;
+  --accent:#E1926A;--accent-2:#F19C50;--accent-soft:#F7E3D7;--on-accent:#FFFFFF;
+  --cover-a:#393F4E;--cover-b:#2A2E39;--cover-ink:#E9D1BA;--cover-line:#E1926A;
+  --ok:#5E9C7A;--ok-soft:#E3F0E8;--warn:#C9853B;--warn-soft:#F8EAD7;
+  --font-display:"Cormorant Garamond",Georgia,serif;--font-body:"Jost",system-ui,sans-serif;
+  --display-weight:400;--display-tracking:.14em;
+}
+html[data-brand="forge"]{
+  --bg:#0D0D0F;--surface:#16161A;--surface-2:#1E1E23;--ink:#F3F3F3;--ink-2:#A3A3AD;--line:#2B2B32;
+  --accent:#F28C28;--accent-2:#FFB25C;--accent-soft:#3A2614;--on-accent:#111111;
+  --cover-a:#141418;--cover-b:#060607;--cover-ink:#F28C28;--cover-line:#F28C28;
+  --ok:#5FBF87;--ok-soft:#173224;--warn:#F2B13A;--warn-soft:#3A2D12;
+  --font-display:"Oswald",Impact,sans-serif;--font-body:"Jost",system-ui,sans-serif;
+  --display-weight:500;--display-tracking:.06em;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-weight:400;-webkit-font-smoothing:antialiased;transition:background .4s var(--ease),color .4s var(--ease)}
+body{min-height:100vh;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+.display{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);text-transform:uppercase}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.hidden{display:none!important}
+
+/* Demo bar */
+.demobar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:rgba(20,20,26,.92);color:#fff;font-size:12px;backdrop-filter:blur(10px)}
+.demobar .tag{background:#E1926A;color:#fff;padding:3px 9px;border-radius:99px;font-weight:600;letter-spacing:.06em}
+html[data-brand="forge"] .demobar .tag{background:#F28C28;color:#111}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}
+.seg button{padding:5px 12px;border-radius:99px;color:#ddd;font-size:12px;transition:all .25s var(--ease)}
+.seg button.on{background:#fff;color:#111}
+.demobar .spacer{flex:1}
+.demobar .linkbtn{color:#ccc;text-decoration:underline;font-size:12px}
+
+/* Login */
+.login{min-height:calc(100vh - 42px);display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{position:relative;background:linear-gradient(160deg,var(--cover-a),var(--cover-b));color:var(--cover-ink);padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.login-art::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:radial-gradient(ellipse at center,rgba(225,146,106,.35),transparent 60%);filter:blur(10px)}
+html[data-brand="forge"] .login-art::after{background:radial-gradient(ellipse at center,rgba(242,140,40,.28),transparent 60%)}
+.login-art .big{font-size:clamp(34px,4.6vw,64px);line-height:1.05;position:relative;z-index:1}
+.login-art .quote{position:relative;z-index:1;max-width:420px;color:#d8d2cc;font-size:15px;line-height:1.6}
+.login-form{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.card-login{width:100%;max-width:380px}
+.card-login h1{font-size:30px;margin:18px 0 6px}
+.field{display:block;margin-top:16px}
+.field span{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;letter-spacing:.04em}
+.input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);outline:none;transition:border .2s,box-shadow .2s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:500;letter-spacing:.02em;transition:transform .15s var(--ease),box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.12);filter:brightness(1.03)}
+.btn:active{transform:translateY(0)}
+.btn.block{width:100%;margin-top:22px;padding:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn.ok{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* Logo */
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.32em;font-size:20px;color:var(--accent)}
+html[data-brand="forge"] .logo{letter-spacing:.12em;font-weight:600;color:var(--ink)}
+.logo svg{width:28px;height:28px}
+.logo .mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--accent);color:#111;font-weight:700;letter-spacing:0;font-size:17px}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 42px);background:linear-gradient(to right,var(--surface) 260px,transparent 260px)}
+.side{position:sticky;top:42px;height:calc(100vh - 42px);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:22px;background:var(--surface)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--ink-2);text-align:left;transition:background .2s,color .2s}
+.nav button svg{width:19px;height:19px;flex:none}
+.nav button:hover{background:var(--surface-2);color:var(--ink)}
+.nav button.on{background:var(--accent-soft);color:var(--ink);font-weight:500}
+.nav button .count{margin-left:auto;background:var(--accent);color:var(--on-accent);font-size:11px;padding:1px 7px;border-radius:99px}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.avatar{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--ink);font-weight:600;font-size:13px;flex:none}
+.main{min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;padding:18px 32px;border-bottom:1px solid var(--line);position:sticky;top:42px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:20}
+.topbar .crumbs{font-size:13px;color:var(--ink-2)}
+.topbar .crumbs b{color:var(--ink);font-weight:500}
+.iconbtn{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);transition:transform .2s}
+.iconbtn:hover{transform:translateY(-1px)}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn .dot{position:absolute;top:6px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:600;display:grid;place-items:center}
+.page{padding:32px;max-width:1180px;animation:in .45s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.h1{font-size:clamp(28px,3.2vw,40px);line-height:1.1}
+.sub{color:var(--ink-2);margin-top:8px;line-height:1.6}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:16px;font-weight:500}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.pill.auto{background:var(--accent-soft);color:var(--ink)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill svg{width:13px;height:13px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.stack>*+*{margin-top:12px}
+.mt{margin-top:24px}.mt-s{margin-top:12px}
+
+/* Progress */
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .8s var(--ease)}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font-family:var(--font-display);font-size:34px;font-weight:var(--display-weight)}
+.ring circle{transition:stroke-dashoffset 1s var(--ease)}
+
+/* Hero */
+.hero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,var(--cover-a),var(--cover-b));color:#fff;border-radius:24px;padding:30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(225,146,106,.35),transparent 65%)}
+html[data-brand="forge"] .hero::after{background:radial-gradient(circle,rgba(242,140,40,.3),transparent 65%)}
+.hero .ring circle.track{stroke:rgba(255,255,255,.14)}
+.hero .kicker{color:var(--cover-ink)}
+.hero .h1{color:#fff}
+.hero .sub{color:#d9d4cf}
+
+/* Covers */
+.cover{container-type:inline-size;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--cover-a),var(--cover-b));color:var(--cover-ink);padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.cover::before{content:"";position:absolute;left:18px;right:18px;top:38px;height:1px;background:var(--cover-line);opacity:.6}
+.cover::after{content:"";position:absolute;inset:auto -10% -55% -10%;height:90%;background:radial-gradient(ellipse,rgba(233,209,186,.22),transparent 60%)}
+html[data-brand="forge"] .cover::after{background:radial-gradient(ellipse,rgba(242,140,40,.18),transparent 60%)}
+.cover .k{font-size:10px;letter-spacing:.28em;position:relative;z-index:1}
+.cover .t{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);text-transform:uppercase;font-size:clamp(13px,8cqw,30px);color:#fff;position:relative;z-index:1;line-height:1.05;max-width:66%;overflow-wrap:anywhere}
+.cover .n{position:absolute;right:6%;bottom:6%;font-family:var(--font-display);font-size:clamp(26px,20cqw,70px);line-height:1;color:var(--cover-ink);opacity:.9;z-index:1}
+.cover .lock{position:absolute;inset:0;background:rgba(10,10,14,.55);backdrop-filter:grayscale(.6);display:grid;place-items:center;z-index:2;color:#fff;font-size:13px;gap:6px;text-align:center}
+.cover .lock svg{width:26px;height:26px;margin:0 auto 6px;display:block}
+.phase-card{cursor:pointer;transition:transform .25s var(--ease)}
+.phase-card:hover{transform:translateY(-3px)}
+.phase-card .meta{padding:14px 4px 0}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:8px}
+.group-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:18px 4px 4px}
+.step{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;width:100%;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.step:hover{transform:translateX(3px);border-color:var(--accent)}
+.step .ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface-2);flex:none}
+.step .ico svg{width:16px;height:16px}
+.step.done .ico{background:var(--ok);color:#fff}
+.step.current{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.step.locked{opacity:.5;cursor:not-allowed}
+.step.locked:hover{transform:none;border-color:var(--line)}
+.step .title{font-weight:500}
+.step .type{margin-left:auto;font-size:12px;color:var(--ink-2);white-space:nowrap}
+
+/* Lesson */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.player{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:linear-gradient(150deg,var(--cover-a),var(--cover-b));display:grid;place-items:center;color:#fff}
+.player .play{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform .25s var(--ease),background .25s}
+.player .play:hover{transform:scale(1.06);background:rgba(255,255,255,.22)}
+.player .play svg{width:28px;height:28px;margin-left:4px}
+.player .ttl{position:absolute;left:22px;bottom:46px;font-family:var(--font-display);font-size:clamp(22px,2.6vw,34px);text-transform:uppercase;letter-spacing:var(--display-tracking);font-weight:var(--display-weight)}
+.player .k{position:absolute;left:22px;top:20px;font-size:11px;letter-spacing:.24em;color:var(--cover-ink)}
+.player .scrub{position:absolute;left:22px;right:22px;bottom:22px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.player .scrub i{display:block;height:100%;width:0;background:var(--cover-line);transition:width linear}
+.player .time{position:absolute;right:22px;top:18px;font-size:12px;color:#ddd}
+.file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:border-color .2s}
+.file:hover{border-color:var(--accent)}
+.file .fi{display:grid;place-items:center;width:36px;height:42px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:700;flex:none}
+.file .name{font-weight:500;font-size:14px}
+.file .act{margin-left:auto}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.drop svg{width:28px;height:28px;color:var(--accent)}
+.sign{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--surface)}
+.sign .sig{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:34px;border-bottom:1px solid var(--line);min-height:56px;padding:6px 4px}
+
+/* Tables */
+.table{width:100%;border-collapse:separate;border-spacing:0}
+.table th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);text-align:left;font-weight:500;padding:0 14px 10px}
+.table td{padding:14px;border-top:1px solid var(--line);vertical-align:middle}
+.table tr.click{cursor:pointer;transition:background .2s}
+.table tr.click:hover td{background:var(--surface-2)}
+
+/* KPI */
+.kpi .v{font-family:var(--font-display);font-size:38px;font-weight:var(--display-weight);line-height:1;margin-top:10px}
+.kpi .d{font-size:12px;color:var(--ok);margin-top:6px}
+
+/* Feed */
+.feed{display:flex;flex-direction:column}
+.feed .it{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.feed .it:first-child{border-top:0}
+.feed .it .b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);flex:none}
+.feed .it .b svg{width:15px;height:15px}
+
+/* Pipeline */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--surface-2);border-radius:16px;padding:12px;min-height:260px;transition:outline-color .2s;outline:2px dashed transparent}
+.col.over{outline-color:var(--accent)}
+.col h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:500;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.deal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:grab;box-shadow:var(--shadow);transition:transform .2s}
+.deal:active{cursor:grabbing}
+.deal .mv{display:flex;gap:6px;margin-top:10px}
+.deal .mv button{flex:1;padding:6px;border-radius:8px;background:var(--surface-2);font-size:12px}
+
+/* Toggle */
+.switch{position:relative;width:46px;height:26px;border-radius:99px;background:var(--line);transition:background .25s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s var(--ease)}
+.switch.on{background:var(--ok)}
+.switch.on::after{transform:translateX(20px)}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-top:22px;overflow-x:auto}
+.tabs button{padding:10px 14px;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* Drawer, modal, toast */
+.drawer{position:fixed;top:42px;right:0;bottom:0;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .35s var(--ease);z-index:60;padding:22px;overflow-y:auto}
+.drawer.open{transform:none}
+.notif{padding:14px;border-radius:14px;margin-top:10px;background:var(--surface-2)}
+.notif.new{background:var(--accent-soft)}
+.scrim{position:fixed;inset:0;background:rgba(10,10,14,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:55}
+.scrim.on{opacity:1;pointer-events:auto}
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:80;width:min(460px,calc(100% - 32px))}
+.toast{display:flex;gap:12px;align-items:flex-start;background:#1C1C22;color:#fff;padding:14px 16px;border-radius:14px;box-shadow:var(--shadow-lg);animation:toast .4s var(--ease);font-size:14px;line-height:1.45}
+.toast .ti{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#111;flex:none}
+.toast .ti svg{width:14px;height:14px}
+@keyframes toast{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+
+/* Mobile */
+.bottomnav{display:none}
+@media (max-width:900px){
+  .login{grid-template-columns:1fr}
+  .login-art{min-height:260px;padding:32px}
+  .shell{grid-template-columns:1fr;background:none}
+  .toasts{bottom:86px}
+  .side{display:none}
+  .topbar{padding:14px 16px}
+  .page{padding:20px 16px 110px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .g4.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lesson{grid-template-columns:1fr}
+  #phasegrid{grid-template-columns:1fr!important}
+  .hero{flex-direction:column;align-items:flex-start;padding:24px}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-2);padding:4px 6px;border-radius:10px;min-width:56px}
+  .bottomnav button svg{width:21px;height:21px}
+  .bottomnav button.on{color:var(--accent)}
+  .table.resp thead{display:none}
+  .table.resp tr{display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--surface)}
+  .table.resp td{display:flex;justify-content:space-between;gap:12px;border:0;padding:10px 14px}
+  .table.resp td::before{content:attr(data-l);font-size:12px;color:var(--ink-2)}
+  .demobar{font-size:11px;padding:8px 12px}
+  .demobar .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demobar" role="region" aria-label="Demo controls">
+  <span class="tag">DEMO</span>
+  <span class="hint">Fake data. Nothing here is live.</span>
+  <span class="spacer"></span>
+  <div class="seg" aria-label="Brand"><button data-action="brand" data-v="lumina">Lumina</button><button data-action="brand" data-v="forge">The Forge</button></div>
+  <div class="seg" aria-label="View"><button data-action="view" data-v="client">Client</button><button data-action="view" data-v="coach">Coach</button></div>
+  <button class="linkbtn" data-action="reset">Reset</button>
+</div>
+<div id="app"></div>
+<div class="scrim" id="scrim" data-action="close"></div>
+<aside class="drawer" id="drawer" aria-label="Notifications"></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Icons ---------- */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  live:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  flow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+  sun:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 20a10 10 0 0 1 20 0"/><path d="M16 5v4M7 9l2.5 2.5M25 9l-2.5 2.5M3 20h3M26 20h3"/><path d="M4 24c4 4 20 4 24 0"/></svg>'
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Brands ---------- */
+const BRANDS = {
+  lumina:{
+    name:'Lumina Studio', programme:'Chaos 2 Clarity', kicker:'CHAOS 2 CLARITY',
+    coach:'Nikki Le Blanc', coachFirst:'Nikki', coachInit:'NL',
+    client:{first:'Sarah', last:'Mitchell', init:'SM'},
+    lounge:'Lumina Live Lounge', loungeShort:'Live Lounge', loungeWhen:'Every Monday · 7pm', loungeHour:19,
+    tagline:'Your calm, clear space to move from chaos to clarity.',
+    quote:'Everything for your programme, your calls and your private files, in one place.',
+    calls:[{t:'Day 14 check-in',d:'Booked for you automatically on day 14.'},{t:'Day 45 check-in',d:'Opens on day 45. Your worksheet is attached for Nikki.'},{t:'Day 90 review',d:'Your final review. Opens on day 90.'}],
+    price:450, revenue:'£4,050', prospects:['Olivia Grant','Megan Shaw','Kate Bryant','Sophie Ward'],
+    clients:['Emma Clarke','Jess Patel','Laura Hughes','Amy Walsh','Rachel Owen','Hannah Price','Zoe Turner'],
+    phases:[
+      {t:'Onboarding', n:'00', sub:'Grounding, your vision and your agreement', steps:[
+        {t:'Welcome',ty:'video',pdf:'Welcome & Quick Start.pdf',d:'Pop the kettle on. Watch your welcome and read your quick start pack before we begin.'},
+        {t:'Grounding',ty:'video',pdf:'Grounding Workbook.pdf',d:'Your starting point. Watch how to fill in your Grounding, then work through the workbook.'},
+        {t:'Submit your Grounding',ty:'upload',d:'Upload your completed Grounding workbook. It goes straight to Nikki and into your private files.'},
+        {t:'Grounding Call',ty:'call',d:'Your Starting Point Call. Notes, transcript and recording are filed for you automatically afterwards.'},
+        {t:'The Vision',ty:'video',pdf:'One-Year Vision.pdf',d:'A year from now, what would you love to be ringing your best friend to tell her?'},
+        {t:'Submit your Vision',ty:'upload',d:'Upload your One-Year Vision. Nikki sees it straight away.'},
+        {t:'The Vision Call',ty:'call',pdf:'90-Day Target Agreement.pdf',d:'We agree one target for each of your five Lumina Lights.'},
+        {t:'Payment Terms',ty:'read',pdf:'Payment Terms.pdf',d:'Have a read of your payment terms. A copy is already in your private files.'},
+        {t:'Your Agreement',ty:'sign',d:'Read and sign your coaching agreement. Your signed copy is filed automatically and Nikki is told.'}
+      ]},
+      {t:'Awareness', n:'01', sub:'Notice where your time and energy really go', steps:[
+        {g:'M1 · Notice',t:'Finding where time goes',ty:'video',pdf:'The Notice Tool.pdf',d:'An honest look at where your time actually goes, separating facts from feelings.'},
+        {g:'M1 · Notice',t:'Notice your time in three days',ty:'video',d:'Simple time noticing over three days, without changing a thing yet.'},
+        {g:'M1 · Notice',t:'Clarity within the chaos',ty:'video',d:'Choose your awareness tool and start reclaiming wasted hours.'},
+        {g:'M2',t:'Routine Re-set',ty:'video',d:'Rebuild a routine that fits your real life.'},
+        {g:'M3',t:'Feminine Energy',ty:'video',d:'Work with your energy, not against it.'},
+        {g:'M4',t:'Cycle Syncing your Routine Re-set',ty:'video',d:'Plan your weeks around your cycle.'}
+      ]},
+      {t:'Flow', n:'02', sub:'Values, boundaries and breathing room', steps:[
+        {g:'M5',t:'Your Values',ty:'video',d:'Get clear on what matters most.'},
+        {g:'M6',t:'Values in your Routine Re-set',ty:'video',d:'Put your values into your week.'},
+        {g:'M7',t:'Art of Letting Go (Boundaries)',ty:'video',d:'Boundaries that protect your energy.'},
+        {g:'M8',t:'Breathing Room (Delegation)',ty:'video',d:'Hand things over and make space.'},
+        {g:'Day 45',t:'Day 45 check-in',ty:'upload',d:'Upload your Lumina Lights check-in for Nikki.'}
+      ]},
+      {t:'Rise', n:'03', sub:'Habits, productivity and life in flow', steps:[
+        {g:'M9',t:'Habit Stacking',ty:'video',d:'Small habits that stick.'},
+        {g:'M10',t:'Feminine Productivity',ty:'video',d:'Get things done in a way that suits you.'},
+        {g:'M11',t:'A Life in Flow',ty:'video',d:'Bring it all together.'},
+        {g:'M12',t:'Reflect and Rise',ty:'video',d:'Look back on how far you have come.'},
+        {g:'Day 90',t:'Day 90 review',ty:'upload',d:'Upload your Day 90 review.'}
+      ]}
+    ],
+    extras:[]
+  },
+  forge:{
+    name:'The Forge', programme:'Command', kicker:'COMMAND',
+    coach:'Marc McPake', coachFirst:'Marc', coachInit:'MM',
+    client:{first:'James', last:'Carter', init:'JC'},
+    lounge:'Monday Live Recordings', loungeShort:'Live', loungeWhen:'Every Monday · 7pm', loungeHour:19,
+    tagline:'Build the man before the business.',
+    quote:'Your structure, your standards and your private files, in one command centre.',
+    calls:[{t:'1:1 after Module 4',d:'Unlocks automatically when you finish Module 4.'},{t:'1:1 after Module 8',d:'Unlocks after Phase 2.'},{t:'1:1 after Module 12',d:'Your final review call.'}],
+    price:1500, revenue:'£13,500', prospects:['Adam Price','Ben Walsh','Josh King','Luke Hart'],
+    clients:['Tom Reid','Dan Hughes','Chris Bennett','Matt Lowe','Ryan Ellis','Sam Doyle','Lee Foster'],
+    phases:[
+      {t:'Onboarding', n:'00', sub:'Before Day 1', steps:[
+        {t:'Welcome',ty:'read',pdf:'Command Welcome Pack.pdf',d:'Read your welcome pack. It sets out how your ninety days run.'},
+        {t:'The Benchmark',ty:'video',pdf:'The Benchmark.pdf',d:'Score where you are now, honestly.'},
+        {t:'Send back your Benchmark',ty:'upload',d:'Upload your completed Benchmark. It goes straight to Marc.'},
+        {t:'Your Admission Call',ty:'call',d:'Sixty minutes with Marc. Notes and recording are filed for you after.'},
+        {t:'The Vision',ty:'video',pdf:'The Vision.pdf',d:'Write where you are going.'},
+        {t:'Send back your Vision',ty:'upload',d:'Upload your Vision document.'},
+        {t:'The Build Session',ty:'call',d:'Ninety minutes building your year and 90 days.'},
+        {t:'Your Year and 90 Days',ty:'upload',pdf:'Year and 90 Days.pdf',d:'Upload your cleaned-up plan.'},
+        {t:'Your Commitment',ty:'sign',d:'Sign your commitment. Your signed copy is filed automatically.'}
+      ]},
+      {t:'Stabilise', n:'01', sub:'Time, money and mental noise', steps:[
+        {g:'Module 1',t:'Time Audit',ty:'video',pdf:'Time Audit Guide.pdf',d:'Find out where your hours actually go.'},
+        {g:'Module 1',t:'Upload your Time Audit',ty:'upload',d:'Upload your completed Time Audit.'},
+        {g:'Module 2',t:'Financial Clarity',ty:'video',d:'Know your numbers.'},
+        {g:'Module 3',t:'Mental Noise Reduction',ty:'video',d:'Get it out of your head and into a system.'},
+        {g:'Module 4',t:'Weekly Review and Reset',ty:'video',d:'Your weekly operating rhythm.'},
+        {g:'1:1',t:'Book your 1:1 with Marc',ty:'book',d:'Unlocked because you finished Module 4.'}
+      ]},
+      {t:'Build', n:'02', sub:'Capacity, boundaries and scheduling', steps:[
+        {g:'Module 5',t:'Capacity Expansion',ty:'video',d:''},
+        {g:'Module 6',t:'Boundary Enforcement',ty:'video',d:''},
+        {g:'Module 7',t:'Fitness Stabilisation',ty:'video',d:''},
+        {g:'Module 8',t:'Intentional Scheduling',ty:'video',d:''},
+        {g:'1:1',t:'Book your 1:1 with Marc',ty:'book',d:''}
+      ]},
+      {t:'Advance', n:'03', sub:'Targets, execution and leadership', steps:[
+        {g:'Module 9',t:'90-Day Outcome Targets',ty:'video',d:''},
+        {g:'Module 10',t:'Measurable Execution',ty:'video',d:''},
+        {g:'Module 11',t:'Leadership Identity',ty:'video',d:''},
+        {g:'Module 12',t:'Stronger Operating Rhythm',ty:'video',d:''},
+        {g:'1:1',t:'Book your 1:1 with Marc',ty:'book',d:''}
+      ]}
+    ],
+    extras:[{t:'The Reset',n:'28',sub:'28 days · sold separately'},{t:'The Masculine Man',n:'03',sub:'Bonus course'}]
+  }
+};
+
+/* ---------- State ---------- */
+function makeData(key){
+  const B = BRANDS[key];
+  const phases = B.phases.map((p,pi)=>({...p, steps:p.steps.map((s,si)=>({...s, id:pi+'-'+si, done: pi===0 && si<4}))}));
+  const now = Date.now(), day=864e5;
+  const fmt = d => new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const files = [];
+  phases.forEach(p=>p.steps.forEach(s=>{ if(s.pdf) files.push({folder:'Programme packs',name:s.pdf,note:'Added when you joined',auto:true}); }));
+  files.push({folder:'Your uploads',name:(key==='lumina'?'Grounding':'Benchmark')+' — completed.pdf',note:'You uploaded '+fmt(now-6*day),auto:false});
+  files.push({folder:'Call notes',name:(key==='lumina'?'Grounding Call':'Admission Call')+' — notes',note:'Filed automatically after your call · '+fmt(now-3*day),auto:true});
+  files.push({folder:'Transcripts',name:(key==='lumina'?'Grounding Call':'Admission Call')+' — transcript',note:'Filed automatically · '+fmt(now-3*day),auto:true});
+  files.push({folder:'Recordings',name:(key==='lumina'?'Grounding Call':'Admission Call')+' — recording',note:'Filed automatically · '+fmt(now-3*day),auto:true});
+  const notifs = [
+    {t:'Your call notes are ready',d:'Notes, transcript and recording from your '+(key==='lumina'?'Grounding Call':'Admission Call')+' are in your private files.',ago:'3 days ago',new:true},
+    {t:'Next live call: Monday 7pm',d:'You will get a reminder with the join link on the day.',ago:'4 days ago',new:false},
+    {t:'Welcome to '+B.name,d:'Your account, programme and private files were set up automatically.',ago:'1 week ago',new:false}
+  ];
+  const recs = [3,2,1].map(w=>({t:'Live call — '+fmt(now-(w*7-1)*day),d:w===1?'Posted automatically after the call':'Posted automatically',len:(52+w*4)+' min'}));
+  const clients = [{name:B.client.first+' '+B.client.last, demo:true, phase:0, pct:0, last:0}].concat(B.clients.map((n,i)=>({name:n, phase:[1,0,2,1,3,0,2][i], pct:[38,72,55,12,88,40,64][i], last:[1,9,2,8,0,3,12][i]})));
+  const submissions = [
+    {who:B.clients[0], what:(key==='lumina'?'Submit your Vision':'Send back your Vision'), when:'2 hours ago', status:'new'},
+    {who:B.clients[3], what:(key==='lumina'?'Day 45 check-in':'Upload your Time Audit'), when:'Yesterday', status:'new'},
+    {who:B.client.first+' '+B.client.last, what:(key==='lumina'?'Submit your Grounding':'Send back your Benchmark'), when:'6 days ago', status:'approved'}
+  ];
+  const pipe = {Enquiry:[B.prospects[0],B.prospects[1]],'Call booked':[B.prospects[2]],Joined:[B.prospects[3]],Active:clients.slice(0,4).map(c=>c.name),Completed:[clients[5].name]};
+  const autos = [
+    {on:true,t:'When someone joins',d:'Create their login, give access to the right courses, create their private files area, send the welcome email.',runs:12},
+    {on:true,t:'When a step is finished',d:'Unlock the next step. When a phase is finished, unlock the next phase and tell '+B.coachFirst+'.',runs:148},
+    {on:true,t:'When a worksheet is uploaded',d:'File it in the client’s private area and add it to '+B.coachFirst+'’s review list.',runs:31},
+    {on:true,t:'After every call',d:'File the notes, transcript and recording in the client’s private area, and let them know.',runs:26},
+    {on:true,t:'Monday live call',d:'Remind everyone at 5pm with the join link. Post the recording to '+B.lounge+' after the call.',runs:8},
+    {on:true,t:'Quiet for 7 days',d:'Send a gentle nudge, and flag the client for '+B.coachFirst+'.',runs:9},
+    {on:true,t:'Check-in calls',d:key==='lumina'?'Offer the Day 14, 45 and 90 calls automatically, with the right worksheet attached.':'Unlock 1:1 booking automatically when a client finishes Module 4, 8 and 12.',runs:17},
+    {on:true,t:'Agreement signed',d:'File the signed copy in the client’s private area and tell '+B.coachFirst+'.',runs:10}
+  ];
+  const feed = [
+    {t:B.clients[0]+' uploaded '+(key==='lumina'?'their Vision':'their Vision'),d:'Filed in their private area · added to your review list',ago:'2h'},
+    {t:B.clients[4]+' finished '+(key==='lumina'?'Phase 3: Rise':'Phase 3: Advance'),d:'Certificate issued automatically',ago:'5h'},
+    {t:'Monday live call recording posted',d:'Sent to every member automatically',ago:'1d'},
+    {t:B.clients[3]+' has been quiet for 8 days',d:'Gentle nudge sent automatically',ago:'1d'},
+    {t:B.prospects[3]+' joined',d:'Login, access and private files created automatically',ago:'2d'}
+  ];
+  return {phases, files, notifs, recs, clients, submissions, pipe, autos, feed, booked:{}, notes:[], signed:false};
+}
+const state = {brand:'lumina', view:'client', loggedIn:false, route:'home', coachRoute:'overview', data:{lumina:makeData('lumina'), forge:makeData('forge')}, clientTab:'progress', drawer:false};
+const D = () => state.data[state.brand];
+const B = () => BRANDS[state.brand];
+
+/* ---------- Helpers ---------- */
+function phaseDone(p){return p.steps.every(s=>s.done)}
+function phaseUnlocked(i){return i===0 || phaseDone(D().phases[i-1])}
+function stepUnlocked(pi,si){ if(!phaseUnlocked(pi)) return false; const st=D().phases[pi].steps; return si===0 || st[si-1].done; }
+function totals(){let a=0,d=0;D().phases.forEach(p=>p.steps.forEach(s=>{a++;if(s.done)d++}));return {all:a,done:d,pct:Math.round(d/a*100)}}
+function phasePct(p){const d=p.steps.filter(s=>s.done).length;return Math.round(d/p.steps.length*100)}
+function nextStep(){for(let pi=0;pi<D().phases.length;pi++){const p=D().phases[pi];for(let si=0;si<p.steps.length;si++){if(!p.steps[si].done && stepUnlocked(pi,si)) return {pi,si,s:p.steps[si],p};}}return null}
+function syncDemoClient(){const c=D().clients.find(x=>x.demo);const t=totals();c.pct=t.pct;c.phase=D().phases.findIndex((p,i)=>!phaseDone(p));if(c.phase<0)c.phase=3;c.last=0}
+function nextMonday(){const n=new Date();const d=new Date(n);d.setHours(B().loungeHour,0,0,0);let add=(8-d.getDay())%7;if(add===0 && n>d) add=7;d.setDate(d.getDate()+add);const ms=d-n;const days=Math.floor(ms/864e5),hrs=Math.floor(ms%864e5/36e5);return {date:d,label:days>0?`in ${days} day${days>1?'s':''} ${hrs}h`:`in ${hrs}h`}}
+const typeLabel = {video:'Video',read:'Read',upload:'Upload',call:'Call',sign:'Sign',book:'Book'};
+const typeIcon = {video:I.play,read:I.doc,upload:I.upload,call:I.phone,sign:I.pen,book:I.cal};
+
+function toast(msg){const box=document.getElementById('toasts');while(box.children.length>=2)box.firstElementChild.remove();const el=document.createElement('div');el.className='toast';el.innerHTML=`<span class="ti">${I.bolt}</span><div>${msg}</div>`;box.appendChild(el);setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),400)},4200)}
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=state.brand==='forge'?['#F28C28','#FFB25C','#fff']:['#E1926A','#F19C50','#E9D1BA','#393F4E'];for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%cols.length];s.style.animationDelay=Math.random()*.4+'s';s.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
+function ring(pct,size=132,stroke=10){const r=(size-stroke)/2,c=2*Math.PI*r,off=c*(1-pct/100);return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle class="track" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--cover-line)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="val"><div><b>${pct}%</b><div class="small" style="opacity:.75">complete</div></div></div></div>`}
+function cover(p,locked,kicker){return `<div class="cover"><span class="k">${esc(kicker||B().kicker)}</span><span class="t">${esc(p.t)}</span><span class="n">${esc(p.n)}</span>${locked?`<div class="lock"><div>${I.lock}${esc(locked)}</div></div>`:''}</div>`}
+function logo(){return state.brand==='forge'?`<span class="logo"><span class="mark">F</span>The Forge</span>`:`<span class="logo">${I.sun}Lumina</span>`}
+function initials(n){return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}
+
+/* ---------- Render ---------- */
+function render(){
+  document.documentElement.dataset.brand = state.brand;
+  document.title = B().name + ' Demo';
+  document.querySelectorAll('.demobar [data-action="brand"]').forEach(b=>b.classList.toggle('on',b.dataset.v===state.brand));
+  document.querySelectorAll('.demobar [data-action="view"]').forEach(b=>b.classList.toggle('on',b.dataset.v===state.view));
+  const app=document.getElementById('app');
+  if(state.view==='client' && !state.loggedIn){app.innerHTML=renderLogin();return}
+  app.innerHTML = state.view==='client'?renderClient():renderCoach();
+  renderDrawer();
+  window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'});
+}
+
+function renderLogin(){
+  const b=B();
+  return `<div class="login">
+    <div class="login-art">
+      <div>${state.brand==='forge'?'<span class="logo" style="color:#fff"><span class="mark">F</span>The Forge</span>':`<span class="logo" style="color:var(--cover-ink)">${I.sun}Lumina</span>`}</div>
+      <div class="big display">${state.brand==='forge'?'Build the man<br>before the business':'From chaos<br>to clarity'}</div>
+      <p class="quote">${esc(b.quote)}</p>
+    </div>
+    <div class="login-form"><form class="card-login" data-form="login">
+      <span class="kicker">${esc(b.name)}</span>
+      <h1 class="display">Welcome back</h1>
+      <p class="muted">${esc(b.tagline)}</p>
+      <label class="field"><span>Email</span><input class="input" type="email" value="${b.client.first.toLowerCase()}@example.com" autocomplete="off"></label>
+      <label class="field"><span>Password</span><input class="input" type="password" value="demo-password"></label>
+      <button class="btn block" type="submit">Sign in</button>
+      <p class="small muted" style="margin-top:14px;text-align:center">New here? Your login is created automatically when you join.</p>
+    </form></div>
+  </div>`;
+}
+
+function clientNav(){
+  const unread=D().notifs.filter(n=>n.new).length;
+  const items=[['home','Home',I.home],['programmes','Programmes',I.book],['lounge',B().loungeShort,I.live],['files','My Files',I.folder],['calls','Calls',I.cal]];
+  const cur=state.route.split(':')[0];
+  const on=k=>cur===k||(k==='programmes'&&(cur==='phase'||cur==='step'));
+  return {side:`<aside class="side">${logo()}<nav class="nav">${items.map(([k,l,ic])=>`<button class="${on(k)?'on':''}" data-action="go" data-r="${k}">${ic}${l}</button>`).join('')}</nav>
+    <div class="card" style="padding:16px"><div class="kicker">Next live call</div><div style="margin-top:6px;font-weight:500">${nextMonday().label}</div><button class="btn small mt-s" data-action="join">Join on Monday</button></div>
+    <div class="me"><span class="avatar">${B().client.init}</span><div><div style="font-weight:500">${esc(B().client.first+' '+B().client.last)}</div><button class="small muted" data-action="logout">Sign out</button></div></div></aside>`,
+    bottom:`<nav class="bottomnav">${items.map(([k,l,ic])=>`<button class="${on(k)?'on':''}" data-action="go" data-r="${k}">${ic}${l}</button>`).join('')}</nav>`, unread};
+}
+function topbar(crumb,unread,showBell=true){return `<div class="topbar"><div class="crumbs">${crumb}</div><span style="flex:1"></span>${showBell?`<button class="iconbtn" data-action="drawer" aria-label="Notifications">${I.bell}${unread?`<span class="dot">${unread}</span>`:''}</button>`:''}</div>`}
+
+function renderClient(){
+  const n=clientNav(); const r=state.route; let body='',crumb='';
+  if(r==='home'){crumb=`<b>Home</b>`;body=cHome()}
+  else if(r==='programmes'){crumb=`<b>Programmes</b>`;body=cProgrammes()}
+  else if(r.startsWith('phase:')){const pi=+r.split(':')[1];crumb=`Programmes · <b>${esc(D().phases[pi].t)}</b>`;body=cPhase(pi)}
+  else if(r.startsWith('step:')){const [,pi,si]=r.split(':').map(Number);crumb=`${esc(D().phases[pi].t)} · <b>${esc(D().phases[pi].steps[si].t)}</b>`;body=cStep(pi,si)}
+  else if(r==='lounge'){crumb=`<b>${esc(B().lounge)}</b>`;body=cLounge()}
+  else if(r==='files'){crumb=`<b>My Files</b>`;body=cFiles()}
+  else if(r==='calls'){crumb=`<b>Calls</b>`;body=cCalls()}
+  return `<div class="shell">${n.side}<main class="main">${topbar(crumb,n.unread)}<div class="page">${body}</div></main></div>${n.bottom}`;
+}
+
+function cHome(){
+  const t=totals(), ns=nextStep(), b=B(), nm=nextMonday();
+  const h=new Date().getHours(); const greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  return `<section class="hero">${ring(t.pct)}<div style="position:relative;z-index:1">
+      <div class="kicker">${esc(b.programme)}</div><h1 class="h1 display" style="margin-top:8px">${greet}, ${esc(b.client.first)}</h1>
+      <p class="sub">${t.done} of ${t.all} steps done. ${ns?'Your next step is ready.':'You have finished the programme.'}</p>
+      ${ns?`<button class="btn mt-s" data-action="go" data-r="step:${ns.pi}:${ns.si}">Continue: ${esc(ns.s.t)}</button>`:''}
+    </div></section>
+    <div class="grid g3 mt">
+      <div class="card"><div class="kicker">Next live call</div><h3 class="mt-s">${esc(b.lounge)}</h3><p class="muted small" style="margin-top:4px">${esc(b.loungeWhen)} · ${nm.label}</p><button class="btn small mt-s" data-action="join">Join call</button></div>
+      <div class="card"><div class="kicker">Your next 1:1</div><h3 class="mt-s">${esc(b.calls[0].t)}</h3><p class="muted small" style="margin-top:4px">${esc(b.calls[0].d)}</p><button class="btn ghost small mt-s" data-action="go" data-r="calls">See calls</button></div>
+      <div class="card"><div class="kicker">Private files</div><h3 class="mt-s">${D().files.length} files</h3><p class="muted small" style="margin-top:4px">Notes, recordings and documents are filed here for you automatically.</p><button class="btn ghost small mt-s" data-action="go" data-r="files">Open my files</button></div>
+    </div>
+    <div class="card mt"><div class="row between"><h3>Your phases</h3><button class="small muted" data-action="go" data-r="programmes">See all</button></div>
+      <div class="grid g4 mt-s">${D().phases.map((p,i)=>`<div class="phase-card" data-action="go" data-r="phase:${i}">${cover(p,phaseUnlocked(i)?'':'Unlocks automatically')}<div class="meta"><div class="bar"><i style="width:${phasePct(p)}%"></i></div><div class="small muted" style="margin-top:6px">${phasePct(p)}% · ${esc(p.sub)}</div></div></div>`).join('')}</div>
+    </div>`;
+}
+
+function cProgrammes(){
+  const b=B();
+  return `<h1 class="h1 display">${esc(b.programme)}</h1><p class="sub">Phases unlock on their own as you finish each one. No waiting, no chasing.</p>
+    <div class="grid g2 mt">${D().phases.map((p,i)=>{const u=phaseUnlocked(i);return `<div class="phase-card" data-action="go" data-r="phase:${i}">${cover(p,u?'':'Unlocks when you finish '+D().phases[i-1].t)}<div class="meta"><div class="row between"><b>Phase ${i}: ${esc(p.t)}</b><span class="pill ${phaseDone(p)?'ok':u?'auto':''}">${phaseDone(p)?I.check+'Complete':u?'In progress':I.lock+'Locked'}</span></div><div class="bar mt-s"><i style="width:${phasePct(p)}%"></i></div><p class="small muted" style="margin-top:6px">${esc(p.sub)}</p></div></div>`}).join('')}</div>
+    ${b.extras.length?`<h3 class="mt">More from ${esc(b.coachFirst)}</h3><div class="grid g2 mt-s">${b.extras.map(x=>`<div class="phase-card" data-action="offer">${cover(x,'Ask '+b.coachFirst+' to add this',x.sub.toUpperCase())}<div class="meta small muted">${esc(x.sub)}</div></div>`).join('')}</div>`:''}`;
+}
+
+function cPhase(pi){
+  const p=D().phases[pi];
+  if(!phaseUnlocked(pi)) return `<button class="btn ghost small" data-action="go" data-r="programmes">${I.back} Programmes</button><div class="card mt" style="max-width:640px">${cover(p,'Locked')}<h2 class="display mt" style="font-size:28px">Phase ${pi}: ${esc(p.t)}</h2><p class="sub">This phase opens on its own the moment you finish Phase ${pi-1}. You will get a notification.</p></div>`;
+  let last=null;
+  const rows=p.steps.map((s,si)=>{const u=stepUnlocked(pi,si);const cur=!s.done&&u;let g='';if(s.g&&s.g!==last){g=`<div class="group-label">${esc(s.g)}</div>`;last=s.g}
+    return g+`<button class="step ${s.done?'done':''} ${cur?'current':''} ${u?'':'locked'}" data-action="${u?'go':'lockedstep'}" data-r="step:${pi}:${si}"><span class="ico">${s.done?I.check:u?typeIcon[s.ty]:I.lock}</span><span><span class="title">${esc(s.t)}</span>${s.d?`<span class="small muted" style="display:block;margin-top:2px">${esc(s.d)}</span>`:''}</span><span class="type">${typeLabel[s.ty]}</span></button>`}).join('');
+  return `<button class="btn ghost small" data-action="go" data-r="programmes">${I.back} Programmes</button>
+    <div class="grid mt" style="grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px" id="phasegrid">
+      <div>${cover(p)}<h2 class="display mt" style="font-size:28px">Phase ${pi}: ${esc(p.t)}</h2><p class="sub">${esc(p.sub)}</p><div class="bar mt-s"><i style="width:${phasePct(p)}%"></i></div><p class="small muted" style="margin-top:6px">${p.steps.filter(s=>s.done).length} of ${p.steps.length} done</p></div>
+      <div class="steps">${rows}</div>
+    </div>`;
+}
+
+function cStep(pi,si){
+  const p=D().phases[pi], s=p.steps[si], b=B();
+  if(!stepUnlocked(pi,si)) return cPhase(pi);
+  let main='';
+  if(s.ty==='video'){main=`<div class="player" id="player"><span class="k">${esc(b.kicker)} · PHASE ${pi}</span><span class="time" id="ptime">0:00 / 6:20</span><button class="play" data-action="play" aria-label="Play">${I.play}</button><span class="ttl">${esc(s.t)}</span><div class="scrub"><i id="pbar"></i></div></div>`}
+  else if(s.ty==='upload'){const up=s.file;main=`<div class="card"><h3>Upload your work</h3><p class="muted small" style="margin-top:4px">PDF, Word or photos of your pages. It goes straight to ${esc(b.coachFirst)} and into your private files.</p>${up?`<div class="file mt">${'<span class="fi">PDF</span>'}<div><div class="name">${esc(up)}</div><div class="small muted">Sent to ${esc(b.coachFirst)} · filed in Your uploads</div></div><span class="pill ok act">${I.check}Sent</span></div>`:`<label class="drop mt">${I.upload}<div style="margin-top:8px;font-weight:500">Drop your file here or tap to choose</div><div class="small muted">Up to 50MB</div><input type="file" class="hidden" data-upload="${pi}:${si}"></label>`}</div>`}
+  else if(s.ty==='call'){main=`<div class="player"><span class="k">${esc(b.kicker)} · 1:1 CALL</span><div style="text-align:center;position:relative;z-index:1"><div class="display" style="font-size:30px">${esc(s.t)}</div><p style="color:#d9d4cf;margin-top:8px">With ${esc(b.coach)} · booked for you automatically</p><button class="btn mt" data-action="join">Join call</button></div></div>`}
+  else if(s.ty==='sign'){main=D().signed?`<div class="sign"><div class="row between"><h3>Signed</h3><span class="pill ok">${I.check}Filed in Agreements</span></div><div class="sig mt-s">${esc(b.client.first+' '+b.client.last)}</div><p class="small muted mt-s">Signed ${new Date().toLocaleDateString('en-GB')} · ${esc(b.coachFirst)} has been told</p></div>`:`<div class="sign"><h3>Your coaching agreement</h3><p class="muted small" style="margin-top:6px;line-height:1.6">You agree to show up for your calls, complete your steps and be honest in your check-ins. ${esc(b.coach)} agrees to coach, support and review your work throughout the programme. Payment terms are as set out in your Payment Terms.</p><label class="field"><span>Type your full name to sign</span><input class="input" id="signname" placeholder="${esc(b.client.first+' '+b.client.last)}"></label><label class="row mt-s small"><input type="checkbox" id="signok"> I have read and agree to the agreement and payment terms</label><button class="btn mt" data-action="sign">${I.pen} Sign agreement</button></div>`}
+  else if(s.ty==='book'){const bk=D().booked[s.id];main=`<div class="card"><h3>Book your 1:1 with ${esc(b.coachFirst)}</h3><p class="muted small" style="margin-top:4px">Unlocked automatically because you finished the module.</p>${bk?`<div class="file mt"><span class="fi">${I.cal}</span><div><div class="name">${esc(bk)}</div><div class="small muted">Confirmed · added to your calendar</div></div><span class="pill ok act">${I.check}Booked</span></div>`:`<div class="grid g3 mt">${['Tue 10:00','Wed 14:30','Thu 18:00'].map(x=>`<button class="btn ghost" data-action="book" data-s="${s.id}" data-v="${x}">${x}</button>`).join('')}</div>`}</div>`}
+  else {main=`<div class="player"><span class="k">${esc(b.kicker)} · READ</span><div style="text-align:center;position:relative;z-index:1">${I.doc.replace('<svg','<svg width="48" height="48"')}<div class="display mt-s" style="font-size:28px">${esc(s.t)}</div></div></div>`}
+  const pdf=s.pdf?`<div class="file">${'<span class="fi">PDF</span>'}<div><div class="name">${esc(s.pdf)}</div><div class="small muted">Download · also in My Files</div></div><button class="btn ghost small act" data-action="download">Download</button></div>`:'';
+  const canDone=!s.done && (s.ty!=='upload'||s.file) && (s.ty!=='sign'||D().signed) && (s.ty!=='book'||D().booked[s.id]);
+  const nextS = si+1<p.steps.length?`step:${pi}:${si+1}`:(pi+1<D().phases.length?`phase:${pi+1}`:'home');
+  return `<button class="btn ghost small" data-action="go" data-r="phase:${pi}">${I.back} ${esc(p.t)}</button>
+    <div class="lesson mt"><div>${main}<h1 class="h1 display mt">${esc(s.t)}</h1>${s.d?`<p class="sub">${esc(s.d)}</p>`:''}</div>
+      <div class="stack"><div class="card"><div class="kicker">This step</div><div class="row mt-s"><span class="pill">${typeLabel[s.ty]}</span>${s.done?`<span class="pill ok">${I.check}Done</span>`:''}</div>
+        ${pdf?`<div class="mt-s">${pdf}</div>`:''}
+        ${s.done?`<button class="btn block" data-action="go" data-r="${nextS}">Next</button>`:`<button class="btn block" data-action="complete" data-s="${pi}:${si}" ${canDone?'':'disabled'}>Mark as complete</button>${!canDone?`<p class="small muted" style="margin-top:8px;text-align:center">${s.ty==='upload'?'Upload your file first.':s.ty==='sign'?'Sign first.':'Pick a time first.'}</p>`:''}`}
+      </div>
+      <div class="card"><div class="kicker">Your coach</div><div class="row mt-s"><span class="avatar">${b.coachInit}</span><div><div style="font-weight:500">${esc(b.coach)}</div><div class="small muted">Sees your progress in real time</div></div></div></div></div>
+    </div>`;
+}
+
+function cLounge(){
+  const b=B(), nm=nextMonday();
+  return `<h1 class="h1 display">${esc(b.lounge)}</h1><p class="sub">Every live call, recorded and posted here automatically after it ends.</p>
+    <div class="hero mt"><div style="position:relative;z-index:1"><div class="kicker">Next call</div><div class="h1 display" style="margin-top:8px">${nm.date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · 7pm</div><p class="sub">${nm.label}. You will get a reminder with the link at 5pm.</p><button class="btn mt-s" data-action="join">Join call</button></div></div>
+    <h3 class="mt">Recordings</h3><div class="stack mt-s">${D().recs.map((r,i)=>`<div class="file" style="cursor:pointer" data-action="rec" data-i="${i}"><span class="fi" style="width:42px;height:42px;border-radius:50%">${I.play}</span><div><div class="name">${esc(r.t)}</div><div class="small muted">${esc(r.len)}</div></div><span class="pill auto act">${I.bolt}${esc(r.d)}</span></div>`).join('')}</div>`;
+}
+
+function cFiles(){
+  const folders=['Agreements','Call notes','Transcripts','Recordings','Your uploads','Programme packs'];
+  const by=f=>D().files.filter(x=>x.folder===f);
+  return `<h1 class="h1 display">My Files</h1><p class="sub">Your private area. Only you and ${esc(B().coachFirst)} can see it. Everything is filed here for you automatically.</p>
+    <div class="row mt" style="flex-wrap:wrap;gap:8px"><span class="pill auto">${I.bolt}Created automatically when you joined</span><span class="pill">${I.lock}Private to you</span></div>
+    <div class="grid g2 mt">${folders.map(f=>{const items=by(f);return `<div class="card"><div class="row between"><h3>${esc(f)}</h3><span class="small muted">${items.length}</span></div><div class="stack mt-s">${items.length?items.map(x=>`<div class="file"><span class="fi">${/recording/i.test(x.name)?I.play:'PDF'}</span><div><div class="name">${esc(x.name)}</div><div class="small muted">${esc(x.note)}</div></div>${x.auto?`<span class="pill auto act">${I.bolt}Auto</span>`:''}</div>`).join(''):`<p class="small muted">Nothing yet. ${f==='Agreements'?'Your signed agreement lands here.':'Files appear here automatically.'}</p>`}</div></div>`}).join('')}</div>`;
+}
+
+function cCalls(){
+  const b=B();
+  return `<h1 class="h1 display">Your calls</h1><p class="sub">Your 1:1s are set up for you. Notes, transcript and recording are filed after each one.</p>
+    <div class="grid g3 mt">${b.calls.map((c,i)=>`<div class="card"><div class="kicker">${i===0?'Next':'Coming up'}</div><h3 class="mt-s">${esc(c.t)}</h3><p class="small muted" style="margin-top:6px">${esc(c.d)}</p>${i===0?`<span class="pill auto mt-s">${I.bolt}Booked automatically</span>`:`<span class="pill mt-s">${I.lock}Opens automatically</span>`}</div>`).join('')}</div>
+    <div class="card mt"><h3>${esc(b.lounge)}</h3><p class="small muted" style="margin-top:6px">${esc(b.loungeWhen)} · ${nextMonday().label}</p><button class="btn small mt-s" data-action="join">Join call</button></div>`;
+}
+
+/* ---------- Coach ---------- */
+function renderCoach(){
+  const items=[['overview','Overview',I.grid],['clients','Clients',I.users],['pipeline','Pipeline',I.flow],['content','Content',I.layers],['automations','Automations',I.bolt]];
+  const toReview=D().submissions.filter(s=>s.status==='new').length;
+  const cur=state.coachRoute.split(':')[0];
+  const on=k=>cur===k||(k==='clients'&&cur==='client');
+  const side=`<aside class="side">${logo()}<nav class="nav">${items.map(([k,l,ic])=>`<button class="${on(k)?'on':''}" data-action="cgo" data-r="${k}">${ic}${l}${k==='overview'&&toReview?`<span class="count">${toReview}</span>`:''}</button>`).join('')}</nav><div class="me"><span class="avatar">${B().coachInit}</span><div><div style="font-weight:500">${esc(B().coach)}</div><div class="small muted">Coach</div></div></div></aside>`;
+  const bottom=`<nav class="bottomnav">${items.map(([k,l,ic])=>`<button class="${on(k)?'on':''}" data-action="cgo" data-r="${k}">${ic}${l}</button>`).join('')}</nav>`;
+  const r=state.coachRoute; let body='',crumb='';
+  if(r==='overview'){crumb='<b>Overview</b>';body=kOverview()}
+  else if(r==='clients'){crumb='<b>Clients</b>';body=kClients()}
+  else if(r.startsWith('client:')){const i=+r.split(':')[1];crumb=`Clients · <b>${esc(D().clients[i].name)}</b>`;body=kClient(i)}
+  else if(r==='pipeline'){crumb='<b>Pipeline</b>';body=kPipeline()}
+  else if(r==='content'){crumb='<b>Content</b>';body=kContent()}
+  else if(r==='automations'){crumb='<b>Automations</b>';body=kAutos()}
+  return `<div class="shell">${side}<main class="main">${topbar(crumb,0,false)}<div class="page">${body}</div></main></div>${bottom}`;
+}
+function status(c){return c.last>=7?`<span class="pill warn">Needs a nudge</span>`:c.pct>=100?`<span class="pill ok">${I.check}Complete</span>`:`<span class="pill ok">On track</span>`}
+
+function kOverview(){
+  syncDemoClient();
+  const d=D(), b=B(), active=d.clients.length, avg=Math.round(d.clients.reduce((a,c)=>a+c.pct,0)/active);
+  const review=d.submissions.filter(s=>s.status==='new');
+  const quiet=d.clients.filter(c=>c.last>=7);
+  return `<h1 class="h1 display">Hello ${esc(b.coachFirst)}</h1><p class="sub">Here is your business at a glance. Everything below updates on its own.</p>
+    <div class="grid g4 kpis mt">
+      <div class="card kpi"><div class="kicker">Active clients</div><div class="v">${active}</div><div class="d">+2 this month</div></div>
+      <div class="card kpi"><div class="kicker">Average progress</div><div class="v">${avg}%</div><div class="d">Up 6% this week</div></div>
+      <div class="card kpi"><div class="kicker">To review</div><div class="v">${review.length}</div><div class="d" style="color:var(--ink-2)">Worksheets waiting</div></div>
+      <div class="card kpi"><div class="kicker">This month</div><div class="v">${esc(b.revenue)}</div><div class="d">9 programmes sold</div></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="row between"><h3>Worksheets to review</h3><span class="pill auto">${I.bolt}Filed automatically</span></div>
+        <div class="stack mt-s">${d.submissions.map((s,i)=>`<div class="file"><span class="fi">PDF</span><div><div class="name">${esc(s.who)}</div><div class="small muted">${esc(s.what)} · ${esc(s.when)}</div></div>${s.status==='new'?`<button class="btn small act" data-action="approve" data-i="${i}">Mark reviewed</button>`:`<span class="pill ok act">${I.check}Reviewed</span>`}</div>`).join('')}</div></div>
+      <div class="card"><div class="row between"><h3>Needs attention</h3><span class="pill auto">${I.bolt}Flagged automatically</span></div>
+        <div class="stack mt-s">${quiet.length?quiet.map(c=>`<div class="file"><span class="avatar">${initials(c.name)}</span><div><div class="name">${esc(c.name)}</div><div class="small muted">Quiet for ${c.last} days · nudge sent automatically</div></div><button class="btn ghost small act" data-action="nudge" data-n="${esc(c.name)}">Message</button></div>`).join(''):'<p class="small muted">Everyone is on track.</p>'}</div></div>
+    </div>
+    <div class="card mt"><h3>What happened automatically</h3><div class="feed mt-s">${d.feed.map(f=>`<div class="it"><span class="b">${I.bolt}</span><div style="flex:1"><div style="font-weight:500">${esc(f.t)}</div><div class="small muted">${esc(f.d)}</div></div><span class="small muted">${esc(f.ago)}</span></div>`).join('')}</div></div>`;
+}
+
+function kClients(){
+  syncDemoClient();
+  const d=D(), b=B();
+  return `<div class="row between" style="flex-wrap:wrap;gap:12px"><div><h1 class="h1 display">Clients</h1><p class="sub">Progress updates live as they work through their steps.</p></div><input class="input" style="max-width:260px" placeholder="Search clients" data-search></div>
+    <div class="card mt" style="padding:10px 8px"><table class="table resp"><thead><tr><th>Client</th><th>Phase</th><th>Progress</th><th>Last active</th><th>Status</th></tr></thead><tbody>
+    ${d.clients.map((c,i)=>`<tr class="click" data-action="cgo" data-r="client:${i}" data-name="${esc(c.name.toLowerCase())}"><td data-l="Client"><div class="row"><span class="avatar">${initials(c.name)}</span><b style="font-weight:500">${esc(c.name)}</b>${c.demo?'<span class="pill auto">Demo client</span>':''}</div></td><td data-l="Phase">${c.phase}: ${esc(b.phases[Math.min(c.phase,3)].t)}</td><td data-l="Progress" style="min-width:160px"><div class="row"><div class="bar" style="flex:1"><i style="width:${c.pct}%"></i></div><span class="small muted">${c.pct}%</span></div></td><td data-l="Last active">${c.last===0?'Today':c.last===1?'Yesterday':c.last+' days ago'}</td><td data-l="Status">${status(c)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function kClient(i){
+  syncDemoClient();
+  const d=D(), b=B(), c=d.clients[i], tab=state.clientTab;
+  const demoPhases=d.phases;
+  let content='';
+  if(tab==='progress'){content=c.demo?`<div class="grid g2 mt">${demoPhases.map((p,pi)=>`<div class="card"><div class="row between"><h3>Phase ${pi}: ${esc(p.t)}</h3><span class="small muted">${phasePct(p)}%</span></div><div class="bar mt-s"><i style="width:${phasePct(p)}%"></i></div><div class="stack mt-s small">${p.steps.slice(0,5).map(s=>`<div class="row">${s.done?`<span class="pill ok">${I.check}</span>`:'<span class="pill">·</span>'}${esc(s.t)}</div>`).join('')}${p.steps.length>5?`<div class="muted">+${p.steps.length-5} more</div>`:''}</div></div>`).join('')}</div>`:`<div class="card mt"><div class="row">${ring(c.pct,110,9)}<div><h3>Phase ${c.phase}: ${esc(b.phases[Math.min(c.phase,3)].t)}</h3><p class="small muted" style="margin-top:6px">Steps unlock automatically as ${esc(c.name.split(' ')[0])} works through them.</p></div></div></div>`}
+  else if(tab==='files'){const files=c.demo?d.files:[{folder:'Call notes',name:'Day 14 check-in — notes',note:'Filed automatically',auto:true},{folder:'Agreements',name:'Signed agreement',note:'Filed automatically',auto:true}];content=`<div class="card mt"><div class="row between"><h3>Private files</h3><span class="pill">${I.lock}Only ${esc(c.name.split(' ')[0])} and you</span></div><div class="stack mt-s">${files.map(x=>`<div class="file"><span class="fi">PDF</span><div><div class="name">${esc(x.name)}</div><div class="small muted">${esc(x.folder)} · ${esc(x.note)}</div></div>${x.auto?`<span class="pill auto act">${I.bolt}Auto</span>`:''}</div>`).join('')}</div></div>`}
+  else if(tab==='notes'){const notes=c.demo?d.notes:[];content=`<div class="card mt"><h3>Add call notes</h3><p class="small muted" style="margin-top:4px">Save once. It is filed in ${esc(c.name.split(' ')[0])}’s private area and they are notified automatically.</p><textarea class="input mt-s" rows="4" id="notetext" placeholder="Today we agreed..."></textarea><button class="btn mt-s" data-action="savenote" data-i="${i}">Save and share</button>${notes.length?`<div class="stack mt">${notes.map(n=>`<div class="notif"><div class="small muted">${esc(n.when)}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(n.text)}</div></div>`).join('')}</div>`:''}</div>`}
+  return `<button class="btn ghost small" data-action="cgo" data-r="clients">${I.back} Clients</button>
+    <div class="row mt" style="gap:16px;flex-wrap:wrap"><span class="avatar" style="width:56px;height:56px;font-size:18px">${initials(c.name)}</span><div><h1 class="h1 display">${esc(c.name)}</h1><div class="row mt-s" style="flex-wrap:wrap;gap:8px">${status(c)}<span class="pill">${esc(b.programme)}</span><span class="pill">Joined ${c.demo?'1 week ago':'this quarter'}</span></div></div></div>
+    <div class="tabs">${[['progress','Progress'],['files','Private files'],['notes','Notes']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-action="ctab" data-v="${k}">${l}</button>`).join('')}</div>${content}`;
+}
+
+function kPipeline(){
+  const d=D(), stages=Object.keys(d.pipe);
+  return `<h1 class="h1 display">Pipeline</h1><p class="sub">Drag a card, or use the arrows. Moving someone to Joined sets up everything for them automatically.</p>
+    <div class="kanban mt">${stages.map((st,si)=>`<div class="col" data-col="${esc(st)}"><h4>${esc(st)}<span>${d.pipe[st].length}</span></h4>${d.pipe[st].map(n=>`<div class="deal" draggable="true" data-deal="${esc(n)}" data-from="${esc(st)}"><div class="row"><span class="avatar" style="width:30px;height:30px;font-size:11px">${initials(n)}</span><b style="font-weight:500">${esc(n)}</b></div><div class="mv">${si>0?`<button data-action="move" data-n="${esc(n)}" data-from="${esc(st)}" data-to="${esc(stages[si-1])}" aria-label="Move back">←</button>`:''}${si<stages.length-1?`<button data-action="move" data-n="${esc(n)}" data-from="${esc(st)}" data-to="${esc(stages[si+1])}" aria-label="Move forward">→</button>`:''}</div></div>`).join('')}</div>`).join('')}</div>`;
+}
+
+function kContent(){
+  const d=D(), b=B();
+  return `<h1 class="h1 display">Content</h1><p class="sub">Add a lesson once. It appears for everyone on the programme, in the right place, with locks and progress handled for you.</p>
+    <div class="grid g2 mt">${d.phases.map((p,pi)=>`<div class="card">${cover(p)}<div class="row between mt-s"><h3>Phase ${pi}: ${esc(p.t)}</h3><span class="small muted">${p.steps.length} steps</span></div><button class="btn ghost small mt-s" data-action="addlesson" data-p="${pi}">+ Add a lesson</button></div>`).join('')}</div>`;
+}
+
+function kAutos(){
+  const d=D();
+  return `<h1 class="h1 display">Automations</h1><p class="sub">The work that happens on its own, so nobody adds things by hand.</p>
+    <div class="stack mt">${d.autos.map((a,i)=>`<div class="card row" style="align-items:flex-start;gap:16px"><span class="feed"><span class="it" style="padding:0;border:0"><span class="b">${I.bolt}</span></span></span><div style="flex:1"><h3>${esc(a.t)}</h3><p class="small muted" style="margin-top:4px;line-height:1.55">${esc(a.d)}</p><div class="small muted" style="margin-top:6px">Ran ${a.runs} times this month</div></div><button class="switch ${a.on?'on':''}" data-action="auto" data-i="${i}" aria-label="Toggle ${esc(a.t)}"></button></div>`).join('')}</div>`;
+}
+
+/* ---------- Drawer ---------- */
+function renderDrawer(){
+  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  dr.classList.toggle('open',state.drawer); sc.classList.toggle('on',state.drawer);
+  dr.innerHTML=`<div class="row between"><h3>Notifications</h3><button class="btn ghost small" data-action="close">Close</button></div>${D().notifs.map(n=>`<div class="notif ${n.new?'new':''}"><div class="row between"><b style="font-weight:500">${esc(n.t)}</b><span class="small muted">${esc(n.ago)}</span></div><div class="small muted" style="margin-top:4px">${esc(n.d)}</div></div>`).join('')}`;
+}
+
+/* ---------- Actions ---------- */
+function go(r){state.route=r;render()}
+function complete(pi,si){
+  const d=D(), p=d.phases[pi], s=p.steps[si], b=B();
+  if(s.done) return;
+  s.done=true; syncDemoClient();
+  if(phaseDone(p)){
+    confetti();
+    d.feed.unshift({t:b.client.first+' '+b.client.last+' finished Phase '+pi+': '+p.t,d:'Next phase unlocked automatically',ago:'now'});
+    if(pi+1<d.phases.length){
+      d.notifs.unshift({t:'Phase '+(pi+1)+' is open',d:d.phases[pi+1].t+' unlocked automatically. '+b.coachFirst+' has been told.',ago:'now',new:true});
+      toast(`<b>Phase ${pi}: ${esc(p.t)} complete.</b><br>Phase ${pi+1}: ${esc(d.phases[pi+1].t)} unlocked automatically, and ${esc(b.coachFirst)} was told.`);
+      state.route='phase:'+(pi+1);
+    } else {toast('<b>Programme complete.</b> Certificate issued automatically.');state.route='home'}
+  } else {
+    toast(`Done. <b>${esc(p.steps[si+1].t)}</b> unlocked.`);
+    state.route='step:'+pi+':'+(si+1);
+  }
+  render();
+}
+function upload(pi,si,name){
+  const d=D(), s=d.phases[pi].steps[si], b=B();
+  s.file=name||'Your file.pdf';
+  d.files.unshift({folder:'Your uploads',name:s.file,note:'You uploaded just now · sent to '+b.coachFirst,auto:false});
+  d.submissions.unshift({who:b.client.first+' '+b.client.last,what:s.t,when:'Just now',status:'new'});
+  d.feed.unshift({t:b.client.first+' sent "'+s.t+'"',d:'Filed in their private area · added to your review list',ago:'now'});
+  toast(`<b>Uploaded.</b> Filed in your private files and sent to ${esc(b.coachFirst)} automatically.`);
+  render();
+}
+function sign(){
+  const n=(document.getElementById('signname')||{}).value||'', ok=(document.getElementById('signok')||{}).checked;
+  const b=B();
+  if(!n.trim()||!ok){toast('Type your name and tick the box to sign.');return}
+  const d=D(); d.signed=true;
+  d.files.unshift({folder:'Agreements',name:'Signed agreement — '+n.trim(),note:'Filed automatically · just now',auto:true});
+  d.feed.unshift({t:b.client.first+' signed their agreement',d:'Signed copy filed · you were notified',ago:'now'});
+  toast(`<b>Signed.</b> Your copy is in Agreements, and ${esc(b.coachFirst)} has been told.`);
+  render();
+}
+function play(){
+  const bar=document.getElementById('pbar'), t=document.getElementById('ptime'), btn=document.querySelector('[data-action="play"]');
+  if(!bar) return; if(btn) btn.style.opacity='0';
+  let sec=0; const total=380;
+  const iv=setInterval(()=>{ if(!document.body.contains(bar)){clearInterval(iv);return} sec+=6; bar.style.width=Math.min(100,sec/total*100)+'%'; t.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} / 6:20`; if(sec>=total){clearInterval(iv); toast('Video watched. Mark the step complete when you are ready.')} },60);
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]'); if(!el) return;
+  const a=el.dataset.action;
+  switch(a){
+    case 'brand': document.getElementById('toasts').innerHTML=''; state.brand=el.dataset.v; state.route='home'; state.coachRoute='overview'; state.drawer=false; render(); break;
+    case 'view': state.view=el.dataset.v; state.drawer=false; render(); break;
+    case 'reset': state.data={lumina:makeData('lumina'),forge:makeData('forge')}; state.loggedIn=false; state.route='home'; state.coachRoute='overview'; state.view='client'; state.drawer=false; render(); toast('Demo reset.'); break;
+    case 'go': go(el.dataset.r); break;
+    case 'lockedstep': toast('This step unlocks on its own when you finish the one before.'); break;
+    case 'complete': {const [pi,si]=el.dataset.s.split(':').map(Number); complete(pi,si); break;}
+    case 'play': play(); break;
+    case 'sign': sign(); break;
+    case 'join': toast(`Opening the ${esc(B().lounge)} call. In the real portal this joins straight from here.`); break;
+    case 'download': toast('Downloading. In the real portal the file opens straight away.'); break;
+    case 'offer': toast(`${esc(B().coachFirst)} can switch this on for you in one click, and it unlocks automatically.`); break;
+    case 'rec': toast('Playing the recording. In the real portal it plays right here.'); break;
+    case 'book': {const d=D(); d.booked[el.dataset.s]=el.dataset.v; toast(`<b>Booked for ${esc(el.dataset.v)}.</b> ${esc(B().coachFirst)} has it in their calendar, and you will get a reminder.`); render(); break;}
+    case 'drawer': state.drawer=true; renderDrawer(); D().notifs.forEach(n=>n.new=false); setTimeout(()=>{const dot=document.querySelector('.iconbtn .dot'); if(dot) dot.remove();},300); break;
+    case 'close': state.drawer=false; renderDrawer(); break;
+    case 'logout': state.loggedIn=false; render(); break;
+    case 'cgo': state.coachRoute=el.dataset.r; state.clientTab='progress'; render(); break;
+    case 'ctab': state.clientTab=el.dataset.v; render(); break;
+    case 'approve': {const s=D().submissions[+el.dataset.i]; s.status='approved'; toast(`Marked reviewed. ${esc(s.who.split(' ')[0])} is notified automatically.`); render(); break;}
+    case 'nudge': toast(`Message sent to ${esc(el.dataset.n)}.`); break;
+    case 'savenote': {
+      const ta=document.getElementById('notetext'); const txt=(ta&&ta.value||'').trim();
+      if(!txt){toast('Write a note first.');return}
+      const d=D(), c=d.clients[+el.dataset.i], b=B(), when=new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      if(c.demo){d.notes.unshift({text:txt,when}); d.files.unshift({folder:'Call notes',name:'Call notes — '+when,note:'Shared by '+b.coachFirst+' · just now',auto:true}); d.notifs.unshift({t:'New call notes from '+b.coachFirst,d:'They are in your private files.',ago:'now',new:true});}
+      toast(`<b>Saved and shared.</b> Filed in ${esc(c.name.split(' ')[0])}’s private area, and they were notified.${c.demo?' Switch to Client view to see it.':''}`);
+      render(); break;}
+    case 'move': movedeal(el.dataset.n,el.dataset.from,el.dataset.to); break;
+    case 'auto': {const au=D().autos[+el.dataset.i]; au.on=!au.on; toast(`${esc(au.t)}: ${au.on?'on':'off'}.`); render(); break;}
+    case 'addlesson': {const d=D(), p=d.phases[+el.dataset.p]; p.steps.push({id:el.dataset.p+'-'+p.steps.length,t:'New lesson',ty:'video',d:'Added from the coach dashboard.',g:p.steps[p.steps.length-1].g,done:false}); toast(`Lesson added to Phase ${el.dataset.p}. Everyone on the programme sees it now, in the right place.`); render(); break;}
+  }
+});
+function movedeal(n,from,to){
+  const d=D(); if(from===to) return;
+  d.pipe[from]=d.pipe[from].filter(x=>x!==n); d.pipe[to].push(n);
+  if(to==='Joined'){toast(`<b>${esc(n)} joined.</b> Login created, access given, private files set up and welcome email sent, automatically.`); d.feed.unshift({t:n+' joined',d:'Login, access and private files created automatically',ago:'now'})}
+  else toast(`${esc(n)} moved to ${esc(to)}.`);
+  render();
+}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form="login"]'); if(!f) return; e.preventDefault(); state.loggedIn=true; state.route='home'; render(); toast(`Welcome back, ${esc(B().client.first)}.`)});
+document.addEventListener('change',e=>{const inp=e.target.closest('[data-upload]'); if(!inp) return; const [pi,si]=inp.dataset.upload.split(':').map(Number); upload(pi,si,inp.files&&inp.files[0]?inp.files[0].name:'');});
+document.addEventListener('input',e=>{const s=e.target.closest('[data-search]'); if(!s) return; const q=s.value.toLowerCase(); document.querySelectorAll('tr[data-name]').forEach(tr=>tr.style.display=tr.dataset.name.includes(q)?'':'none');});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.deal'); if(!c) return; e.dataTransfer.setData('text/plain',JSON.stringify({n:c.dataset.deal,from:c.dataset.from}))});
+document.addEventListener('dragover',e=>{const c=e.target.closest('.col'); if(!c) return; e.preventDefault(); c.classList.add('over')});
+document.addEventListener('dragleave',e=>{const c=e.target.closest('.col'); if(c) c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest('.col'); if(!c) return; e.preventDefault(); c.classList.remove('over'); try{const x=JSON.parse(e.dataTransfer.getData('text/plain')); movedeal(x.n,x.from,c.dataset.col)}catch(_){}} );
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.drawer){state.drawer=false;renderDrawer()}});
+
+render();
+})();
+</script>
+</body>
+</html>
